@@ -21,8 +21,6 @@ on:
       - '.gitignore'
       - 'CLAUDE.md'
       - 'ROADMAP.md'
-      - 'OPEN_ISSUES.md'
-      - 'security_audit_report.txt'
   # Weekly rebuild: Debian security fixes reach :latest without a code change
   # (apt-get upgrade in the Dockerfile). Version tags stay as they were built.
   schedule:
