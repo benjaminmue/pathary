@@ -1,19 +1,16 @@
+# Overlay for docker-compose.yml that names the MySQL settings with the
+# DATABASE_MYSQL_* variables the app uses. Each value falls back to the MYSQL_*
+# variable docker-compose.yml already requires, so there is no built-in password.
 services:
   mysql:
-    image: mysql:8.0
+    image: mysql:8.4
     environment:
-      # ⚠️ WARNING: Change these default credentials in production!
-      # These defaults are for local development only and pose a security risk.
-      # Set environment variables or use .env file: DATABASE_MYSQL_ROOT_PASSWORD, DATABASE_MYSQL_PASSWORD
-      MYSQL_ROOT_PASSWORD: ${DATABASE_MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_ROOT_PASSWORD: ${DATABASE_MYSQL_ROOT_PASSWORD:-${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}}
       MYSQL_USER: ${DATABASE_MYSQL_USER:-pathary}
-      MYSQL_PASSWORD: ${DATABASE_MYSQL_PASSWORD:-pathary}
+      MYSQL_PASSWORD: ${DATABASE_MYSQL_PASSWORD:-${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}}
       MYSQL_DATABASE: ${DATABASE_MYSQL_NAME:-pathary}
-      MYSQL_PORT: ${DATABASE_MYSQL_PORT:-3306}
     volumes:
       - mysql-data:/var/lib/mysql
-    ports:
-      - "${DATABASE_MYSQL_PORT:-3306}:3306"
 
   app:
     environment:
@@ -21,8 +18,7 @@ services:
       DATABASE_MYSQL_HOST: "${DATABASE_MYSQL_HOST:-mysql}"
       DATABASE_MYSQL_NAME: "${DATABASE_MYSQL_NAME:-pathary}"
       DATABASE_MYSQL_USER: "${DATABASE_MYSQL_USER:-pathary}"
-      # ⚠️ WARNING: Change default database password in production!
-      DATABASE_MYSQL_PASSWORD: "${DATABASE_MYSQL_PASSWORD:-pathary}"
+      DATABASE_MYSQL_PASSWORD: "${DATABASE_MYSQL_PASSWORD:-${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}}"
       DATABASE_MYSQL_PORT: "${DATABASE_MYSQL_PORT:-3306}"
 
 volumes:

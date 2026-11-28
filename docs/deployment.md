@@ -76,7 +76,7 @@ services:
       start_period: 40s
 
   mysql:
-    image: mysql:8.0
+    image: mysql:8.4
     container_name: pathary-mysql
     restart: unless-stopped
     environment:
@@ -143,7 +143,7 @@ services:
         condition: service_healthy
 
   mysql:
-    image: mysql:8.0
+    image: mysql:8.4
     container_name: pathary-mysql
     restart: unless-stopped
     environment:

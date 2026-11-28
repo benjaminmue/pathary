@@ -20,6 +20,11 @@ use Traversable;
 
 class MovieRepository
 {
+    // Parenthesised on purpose: appended after "name LIKE ? AND gender = ?", a bare
+    // OR would bind looser than the ANDs and let every person with a settings row
+    // through regardless of search term and gender.
+    private const string PERSON_NOT_HIDDEN_CONDITION = 'AND (ups.is_hidden_in_top_lists IS NULL OR ups.is_hidden_in_top_lists != 1) ';
+
     public function __construct(private readonly Connection $dbConnection)
     {
     }
@@ -116,7 +121,7 @@ class MovieRepository
             $payload[] = $gender;
         }
         if ($personFilterUserId !== null) {
-            $whereQuery .= 'AND ups.is_hidden_in_top_lists IS NULL OR ups.is_hidden_in_top_lists != 1';
+            $whereQuery .= self::PERSON_NOT_HIDDEN_CONDITION;
         }
 
         return $this->dbConnection->fetchAllAssociative(
@@ -154,7 +159,7 @@ class MovieRepository
             $payload[] = $gender;
         }
         if ($personFilterUserId !== null) {
-            $whereQuery .= 'AND ups.is_hidden_in_top_lists IS NULL OR ups.is_hidden_in_top_lists != 1';
+            $whereQuery .= self::PERSON_NOT_HIDDEN_CONDITION;
         }
 
         $count = $this->dbConnection->fetchOne(
@@ -256,7 +261,7 @@ class MovieRepository
             $payload[] = $gender;
         }
         if ($personFilterUserId !== null) {
-            $whereQuery .= 'AND ups.is_hidden_in_top_lists IS NULL OR ups.is_hidden_in_top_lists != 1';
+            $whereQuery .= self::PERSON_NOT_HIDDEN_CONDITION;
         }
 
         return $this->dbConnection->fetchAllAssociative(
@@ -288,14 +293,14 @@ class MovieRepository
 
         $payload[] = "%$searchTerm%";
 
-        $whereQuery = 'WHERE p.name LIKE ?';
+        $whereQuery = 'WHERE p.name LIKE ? ';
 
         if (empty($gender) === false) {
             $whereQuery .= 'AND p.gender = ? ';
             $payload[] = $gender;
         }
         if ($personFilterUserId !== null) {
-            $whereQuery .= 'AND ups.is_hidden_in_top_lists IS NULL OR ups.is_hidden_in_top_lists != 1';
+            $whereQuery .= self::PERSON_NOT_HIDDEN_CONDITION;
         }
 
         $count = $this->dbConnection->fetchOne(
