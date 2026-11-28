@@ -57,4 +57,3 @@ public/images/cached/*
 !storage/logs/.gitignore
 
 # Security audit report (development artifact)
-security_audit_report.txt
