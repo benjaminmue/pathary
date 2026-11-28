@@ -23,6 +23,10 @@ on:
       - 'ROADMAP.md'
       - 'OPEN_ISSUES.md'
       - 'security_audit_report.txt'
+  # Weekly rebuild: Debian security fixes reach :latest without a code change
+  # (apt-get upgrade in the Dockerfile). Version tags stay as they were built.
+  schedule:
+    - cron: "41 4 * * 1"
   workflow_dispatch:
   # Called by release-please.yml after a release is cut. The tag that
   # release-please pushes with GITHUB_TOKEN cannot trigger this workflow on its
@@ -218,7 +222,11 @@ jobs:
           platforms: linux/amd64
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
+          # No cache for the published image: a cached `apt-get upgrade` layer
+          # would ship the Debian packages of the last build, not today's fixes.
+          no-cache: true
+          # Fresh base image too: the php tag is rebuilt upstream with Debian updates.
+          pull: true
           cache-to: type=gha,mode=max
           build-args: |
             BUILD_DATE=${{ github.event.head_commit.timestamp }}

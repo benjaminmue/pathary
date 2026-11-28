@@ -71,9 +71,16 @@ LABEL org.opencontainers.image.title="Pathary" \
 # Prevent interactive prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install dependencies and compile PHP extensions
+# Install dependencies and compile PHP extensions. The -dev packages are only
+# needed to compile; afterwards they are purged again and only the shared
+# libraries the extensions link against stay (same approach as the official
+# php images). apt-get upgrade pulls Debian security fixes that are newer than
+# the base image, so a rebuild fixes them without a new PHP tag.
 RUN set -eux; \
     apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 update --allow-releaseinfo-change; \
+    apt-get upgrade -y --no-install-recommends; \
+    apt-get install -y --no-install-recommends cron; \
+    savedAptMark="$(apt-mark showmanual)"; \
     apt-get install -y --no-install-recommends \
         libicu-dev \
         libzip-dev \
@@ -82,7 +89,6 @@ RUN set -eux; \
         libpng-dev \
         libcurl4-openssl-dev \
         libonig-dev \
-        cron \
     ; \
     docker-php-ext-configure gd --with-freetype --with-jpeg; \
     docker-php-ext-install -j"$(nproc)" \
@@ -94,10 +100,29 @@ RUN set -eux; \
         mbstring \
         curl \
     ; \
+    # Keep exactly the runtime libraries the compiled extensions need. The
+    # compiler toolchain the base image ships ($PHPIZE_DEPS: gcc, libc6-dev,
+    # linux-libc-dev, perl via dpkg-dev) goes as well; nothing compiles at runtime.
+    apt-mark auto '.*' > /dev/null; \
+    [ -z "$savedAptMark" ] || apt-mark manual $savedAptMark; \
+    for pkg in $PHPIZE_DEPS libc6-dev; do \
+        if dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -q 'install ok installed'; then apt-mark auto "$pkg"; fi; \
+    done; \
+    find /usr/local -type f -executable -exec ldd '{}' ';' \
+        | awk '/=>/ { so = $(NF-1); if (index(so, "/usr/local/") == 1) { next }; gsub("^/(usr/)?", "", so); printf "*%s\n", so }' \
+        | sort -u \
+        | xargs -r dpkg-query --search \
+        | grep -v '^diversion by ' \
+        | cut -d: -f1 \
+        | sort -u \
+        | xargs -r apt-mark manual; \
+    apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false; \
     rm -rf /var/lib/apt/lists/*; \
-    # Verify extensions are loaded
-    php -m | grep -i intl; \
-    php -m | grep -i gd
+    # Every extension must still load without the -dev packages.
+    for ext in pdo_mysql intl gd zip mbstring curl 'Zend OPcache'; do \
+        php -m | grep -qix "$ext" || { echo "extension $ext missing" >&2; exit 1; }; \
+    done; \
+    if dpkg -l | awk '$1 == "ii" { print $2 }' | grep -E -- '-dev(:|$)'; then echo "build packages left in the image" >&2; exit 1; fi
 
 # Configure Apache
 ENV APACHE_DOCUMENT_ROOT=/app/public

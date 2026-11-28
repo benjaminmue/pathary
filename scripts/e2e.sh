@@ -158,8 +158,8 @@ check_console_commands() {
 check_fresh_install_redirects_to_init() {
     local headers
     headers=$(http -o /dev/null -D - "$BASE_URL/")
-    printf '%s' "$headers" | grep -qE '^HTTP/[0-9.]+ 303' || fail "GET / on a fresh DB is not a 303"
-    printf '%s' "$headers" | grep -qiE '^location: .*/init' || fail "GET / does not redirect to /init"
+    grep -qE '^HTTP/[0-9.]+ 303' <<<"$headers" || fail "GET / on a fresh DB is not a 303"
+    grep -qiE '^location: .*/init' <<<"$headers" || fail "GET / does not redirect to /init"
     pass "GET / on a fresh database redirects (303) to /init"
 
     [ "$(http -o /dev/null -w '%{http_code}' "$BASE_URL/init")" = "200" ] || fail "GET /init is not 200"
@@ -243,10 +243,10 @@ check_authenticated_page() {
 check_security_headers() {
     local headers
     headers=$(http -o /dev/null -D - "$BASE_URL/login")
-    printf '%s' "$headers" | grep -qi '^content-security-policy: ' || fail "Content-Security-Policy missing"
-    printf '%s' "$headers" | grep -qi '^x-frame-options: ' || fail "X-Frame-Options missing"
-    printf '%s' "$headers" | grep -qi '^x-content-type-options: nosniff' || fail "X-Content-Type-Options missing"
-    if printf '%s' "$headers" | grep -qi '^x-powered-by:'; then
+    grep -qi '^content-security-policy: ' <<<"$headers" || fail "Content-Security-Policy missing"
+    grep -qi '^x-frame-options: ' <<<"$headers" || fail "X-Frame-Options missing"
+    grep -qi '^x-content-type-options: nosniff' <<<"$headers" || fail "X-Content-Type-Options missing"
+    if grep -qi '^x-powered-by:' <<<"$headers"; then
         fail "X-Powered-By is exposed"
     fi
     pass "security headers present, no X-Powered-By"
@@ -257,7 +257,7 @@ check_healthz_body() {
     body=$(curl -sS --max-time 10 "$BASE_URL/healthz")
     [ "$(printf '%s' "$body" | jq -r '.status')" = "ok" ] || fail "/healthz body: $body"
     [ "$(printf '%s' "$body" | jq -r '[.checks[]] | all(. == "ok")')" = "true" ] || fail "/healthz checks: $body"
-    if curl -sS -o /dev/null -D - --max-time 10 "$BASE_URL/healthz" | grep -qi '^set-cookie:'; then
+    if curl -sS -o /dev/null -D - --max-time 10 "$BASE_URL/healthz" | grep -i '^set-cookie:' >/dev/null; then
         fail "/healthz starts a session"
     fi
     pass "/healthz reports all checks ok and sets no cookie"
@@ -276,17 +276,17 @@ request_via() {
 check_trusted_proxies() {
     local headers
     headers=$(request_via "$PROXY_IP" trusted)
-    printf '%s' "$headers" | grep -iE '^set-cookie: ' | grep -qi 'secure' \
+    grep -iE '^set-cookie: ' <<<"$headers" | grep -i 'secure' >/dev/null \
         || fail "request from the trusted proxy with X-Forwarded-Proto: https did not get a Secure cookie"
-    docker logs "$APP" 2>&1 | grep -q '^203\.0\.113\.7 .*e2e=trusted' \
+    docker logs "$APP" 2>&1 | grep '^203\.0\.113\.7 .*e2e=trusted' >/dev/null \
         || fail "access log does not show the X-Forwarded-For client IP for the trusted proxy"
     pass "trusted proxy: client IP taken from X-Forwarded-For, HTTPS detected"
 
     headers=$(request_via "$UNTRUSTED_IP" untrusted)
-    if printf '%s' "$headers" | grep -iE '^set-cookie: ' | grep -qi 'secure'; then
+    if grep -iE '^set-cookie: ' <<<"$headers" | grep -i 'secure' >/dev/null; then
         fail "untrusted client could switch the app to HTTPS via X-Forwarded-Proto"
     fi
-    docker logs "$APP" 2>&1 | grep -q "^${UNTRUSTED_IP//./\\.} .*e2e=untrusted" \
+    docker logs "$APP" 2>&1 | grep "^${UNTRUSTED_IP//./\\.} .*e2e=untrusted" >/dev/null \
         || fail "access log does not show the untrusted peer address"
     pass "untrusted client: X-Forwarded-For/-Proto ignored"
 }
