@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.9](https://github.com/benjaminmue/pathary/compare/v0.7.8...v0.7.9) (2026-11-28)
+
+
+### Bug Fixes
+
+* harden bundled compose, CI supply chain and cookie API writes ([#103](https://github.com/benjaminmue/pathary/issues/103)) ([0b958ad](https://github.com/benjaminmue/pathary/commit/0b958ad5d9ad639b2e6a1558e694810d19d81088))
+* **security:** make app-side HSTS opt-in via ENABLE_HSTS ([#102](https://github.com/benjaminmue/pathary/issues/102)) ([6b3ba83](https://github.com/benjaminmue/pathary/commit/6b3ba83a1c845163a990194e3420e95c195f1596))
+
 ## [0.7.8](https://github.com/benjaminmue/pathary/compare/v0.7.7...v0.7.8) (2026-11-28)
 
 
