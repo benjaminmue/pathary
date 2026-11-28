@@ -21,6 +21,7 @@ The `Web UI` column is set to yes if an environment variable can alternatively b
 | `APPLICATION_NAME`                          |   `Pathary`   | Application name, displayed e.g. as brand name in the navbar            |  yes   |
 | `TMDB_ENABLE_IMAGE_CACHING`                 |      `0`      | More info [here](features/tmdb-data.md#image-cache)                     |        |
 | `ENABLE_REGISTRATION`                       |      `0`      | Enables public user registration                                        |        |
+| `ENABLE_HSTS`                               |      `0`      | Pathary sends `Strict-Transport-Security` itself, see [here](proxy.md#hsts) |        |
 | `MIN_RUNTIME_IN_SECONDS_FOR_JOB_PROCESSING` |     `15`      | Minimum time between background jobs processing                         |        |
 | `TIMEZONE`                                  |     `UTC`     | Supported timezones [here](https://www.php.net/manual/en/timezones.php) |  yes   |
 | `DEFAULT_LOGIN_EMAIL`                       |       -       | Email address to always autofill on login page                          |        |

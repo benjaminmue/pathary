@@ -33,7 +33,7 @@ class RequestContext
 
     /**
      * Whether the browser talks to Pathary over https, which decides the Secure cookie
-     * flag and HSTS.
+     * flag and whether HSTS may be sent.
      *
      * Behind a TLS-terminating proxy the PHP request itself is plain http, so an
      * APPLICATION_URL starting with https:// also counts: the operator declared that
@@ -46,16 +46,34 @@ class RequestContext
             return true;
         }
 
-        return str_starts_with(strtolower(trim(self::findApplicationUrl())), 'https://');
+        return str_starts_with(strtolower(trim(self::findEnv('APPLICATION_URL'))), 'https://');
     }
 
-    private static function findApplicationUrl() : string
+    /**
+     * Whether Pathary itself sends Strict-Transport-Security.
+     *
+     * Opt-in via ENABLE_HSTS (default off): the usual TLS-terminating reverse proxy
+     * already sets HSTS, and a second header from the app duplicates it. Only
+     * operators who terminate TLS without such a proxy need to enable it. Never sent
+     * on plain http, where it would tell browsers to upgrade to an https Pathary
+     * does not serve.
+     */
+    public static function shouldSendHsts() : bool
     {
-        $applicationUrl = getenv('APPLICATION_URL');
-        if (is_string($applicationUrl) === true && $applicationUrl !== '') {
-            return $applicationUrl;
+        $enabled = strtolower(trim(self::findEnv('ENABLE_HSTS')));
+
+        return in_array($enabled, ['1', 'true', 'on', 'yes'], true) === true && self::isHttps() === true;
+    }
+
+    private static function findEnv(string $key) : string
+    {
+        $value = getenv($key);
+        if (is_string($value) === true && $value !== '') {
+            return $value;
         }
 
-        return $_ENV['APPLICATION_URL'] ?? '';
+        $value = $_ENV[$key] ?? '';
+
+        return is_string($value) === true ? $value : '';
     }
 }

@@ -190,6 +190,7 @@ docker compose exec app php bin/console.php user:create \
 | `DATABASE_MODE` | `sqlite` | Database backend: `sqlite` or `mysql` |
 | `HTTP_PORT` | `80` | Web server port (host machine) |
 | `DATABASE_DISABLE_AUTO_MIGRATION` | `false` | Set to `true` to disable automatic migrations |
+| `ENABLE_HSTS` | `0` | Set to `1` to send `Strict-Transport-Security` from Pathary itself. Leave off when the reverse proxy sets HSTS ([details](docs/proxy.md#hsts)) |
 | `ENCRYPTION_KEY` | (auto-generated) | AES-256 key for OAuth secrets (32 bytes hex) |
 
 ### OAuth Email Configuration
