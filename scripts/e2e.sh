@@ -2,7 +2,7 @@
 # =============================================================================
 # End-to-end smoke test against the production image
 # =============================================================================
-# Starts MySQL 8.0 and the production image (root Dockerfile) on a private
+# Starts MySQL 8.4 and the production image (root Dockerfile) on a private
 # Docker network and drives a fresh installation over HTTP:
 #
 #   /healthz -> selftest + cron commands -> / redirects to /init -> init wizard
@@ -87,13 +87,13 @@ start_stack() {
     docker network rm "$NETWORK" >/dev/null 2>&1 || true
     docker network create --subnet "${E2E_SUBNET_PREFIX}.0/24" "$NETWORK" >/dev/null
 
-    log "Starting MySQL 8.0"
+    log "Starting MySQL 8.4"
     docker run -d --name "$MYSQL" --network "$NETWORK" \
         -e MYSQL_RANDOM_ROOT_PASSWORD=yes \
         -e MYSQL_DATABASE=pathary \
         -e MYSQL_USER=pathary \
         -e MYSQL_PASSWORD="$DB_PASSWORD" \
-        mysql:8.0 >/dev/null
+        mysql:8.4 >/dev/null
 
     local i
     for i in $(seq 1 60); do
@@ -240,6 +240,30 @@ check_authenticated_page() {
     pass "GET /movies without a session is rejected ($code)"
 }
 
+# API writes with the login cookie must come from Pathary's own origin
+# (Sec-Fetch-Site); token clients and non-browser callers are unaffected.
+check_api_cookie_writes_are_same_origin() {
+    local url="$BASE_URL/api/users/${ADMIN_NAME}/watchlist/movies" token code
+
+    code=$(http -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -H 'Sec-Fetch-Site: same-site' --data '[]' "$url")
+    [ "$code" = "403" ] || fail "cookie write from a sibling origin (same-site) returned $code"
+    code=$(http -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -H 'Sec-Fetch-Site: cross-site' --data '[]' "$url")
+    [ "$code" = "403" ] || fail "cookie write from another site returned $code"
+    pass "API refuses cookie writes from other origins"
+
+    code=$(http -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -H 'Sec-Fetch-Site: same-origin' --data '[]' "$url")
+    [ "$code" = "204" ] || fail "cookie write from the own origin returned $code"
+    code=$(http -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' --data '[]' "$url")
+    [ "$code" = "204" ] || fail "cookie write without Sec-Fetch-Site returned $code"
+
+    token=$(jq -r '.authToken // empty' "${WORK_DIR}/login.json")
+    [ -n "$token" ] || fail "login response carries no authToken"
+    code=$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' \
+        -H "X-Movary-Token: $token" -H 'Sec-Fetch-Site: cross-site' --data '[]' "$url")
+    [ "$code" = "204" ] || fail "token write without cookie returned $code"
+    pass "API accepts own-origin cookie writes, non-browser cookie writes and token writes"
+}
+
 check_security_headers() {
     local headers
     headers=$(http -o /dev/null -D - "$BASE_URL/login")
@@ -335,6 +359,7 @@ main() {
     run_init_wizard
     login
     check_authenticated_page
+    check_api_cookie_writes_are_same_origin
     check_unenrolled_user_is_confined
     check_security_headers
     check_healthz_body

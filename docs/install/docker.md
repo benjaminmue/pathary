@@ -173,7 +173,7 @@ services:
       - mysql
 
   mysql:
-    image: mysql:8.0
+    image: mysql:8.4
     container_name: pathary-mysql
     restart: unless-stopped
     environment:
@@ -220,7 +220,7 @@ services:
       - mysql
 
   mysql:
-    image: mysql:8.0
+    image: mysql:8.4
     container_name: pathary-mysql
     restart: unless-stopped
     environment:
@@ -354,6 +354,20 @@ docker compose up -d pathary
 
 !!! info "Migrations Run Automatically"
     Database migrations run automatically on container startup (unless disabled).
+
+### Upgrading MySQL 8.0 to 8.4
+
+The examples use `mysql:8.4` (LTS). MySQL 8.0 reached end of life in April 2026. An existing `mysql:8.0` data volume is a major version change, so plan it like a migration:
+
+1. Back up first. There is no downgrade path from 8.4 back to 8.0.
+
+    ```bash
+    docker compose exec mysql sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --databases "$MYSQL_DATABASE"' > pathary-backup.sql
+    ```
+
+2. Stop the stack, change the image to `mysql:8.4` and start it again. MySQL 8.4 upgrades the 8.0 data directory in place on first start; watch `docker compose logs mysql` until the server reports it is ready.
+3. If the database user was created with `mysql_native_password`, it can no longer log in: 8.4 disables that plugin by default. Users created by the official image use `caching_sha2_password` and are not affected. Check with `SELECT user, plugin FROM mysql.user;`.
+4. If the upgrade fails, restore the dump into a fresh `mysql:8.4` volume instead of reusing the old one.
 
 ### Manual Migration
 

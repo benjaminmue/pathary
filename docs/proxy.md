@@ -153,7 +153,7 @@ services:
       - internal
 
   mysql:
-    image: mysql:8.0
+    image: mysql:8.4
     environment:
       - MYSQL_DATABASE=<database_name>
       - MYSQL_USER=<database_user>

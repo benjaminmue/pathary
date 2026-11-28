@@ -139,10 +139,12 @@ Pathary is a **fork of Movary** with significant enhancements and new features:
 
 2. **Create local environment file**
    ```bash
-   cat > .env.local << 'EOF'
+   cat > .env.local << EOF
    TMDB_API_KEY=your_actual_api_key_here
    HTTP_PORT=80
    APPLICATION_URL=http://localhost
+   MYSQL_ROOT_PASSWORD=$(openssl rand -base64 24)
+   MYSQL_PASSWORD=$(openssl rand -base64 24)
    EOF
    ```
 

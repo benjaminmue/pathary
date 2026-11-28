@@ -5,7 +5,9 @@ namespace Tests\Unit\Movary\Settings;
 use FastRoute\DataGenerator\GroupCountBased;
 use FastRoute\RouteCollector;
 use FastRoute\RouteParser\Std;
+use Movary\HttpController\Api\Middleware\RejectCrossSiteCookieRequest;
 use Movary\HttpController\Web\Middleware\CsrfProtection;
+use Movary\HttpController\Web\Middleware\StartSession;
 use Movary\HttpController\Web\Middleware\UserIsAdmin;
 use Movary\HttpController\Web\Middleware\UserIsAuthenticated;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -29,7 +31,9 @@ class RouteSecurityTest extends TestCase
         'DELETE /api/authentication/token' => 'logout, also used by token clients',
 
         // Public REST API, authenticated by X-Movary-Token for non-browser clients.
-        // Browsers' cookies are SameSite=Lax, so cross-site POSTs carry no session.
+        // Browsers' cookies are SameSite=Lax, so cross-site POSTs carry no session;
+        // RejectCrossSiteCookieRequest (every /api route) also refuses same-site,
+        // cross-origin writes that carry the login cookie.
         'POST /api/users/{username:[a-zA-Z0-9]+}/history/movies' => 'token API',
         'DELETE /api/users/{username:[a-zA-Z0-9]+}/history/movies' => 'token API',
         'PUT /api/users/{username:[a-zA-Z0-9]+}/history/movies' => 'token API',
@@ -89,6 +93,23 @@ class RouteSecurityTest extends TestCase
         }
 
         self::assertSame([], $cookieAuthenticated);
+    }
+
+    public function testEveryApiRouteRejectsCrossSiteCookieRequestsFirst() : void
+    {
+        // Routes of the API group. Web routes under /api/admin/ carry StartSession and
+        // CsrfProtection instead; testEveryStateChangingRouteIsCsrfProtectedOrAllowlisted
+        // covers them.
+        $unguarded = [];
+        foreach (self::routes() as $route) {
+            $isApiGroupRoute = str_starts_with($route['path'], '/api/') === true
+                && in_array(StartSession::class, $route['middleware'], true) === false;
+            if ($isApiGroupRoute === true && ($route['middleware'][0] ?? null) !== RejectCrossSiteCookieRequest::class) {
+                $unguarded[] = $route['method'] . ' ' . $route['path'];
+            }
+        }
+
+        self::assertSame([], $unguarded);
     }
 
     public function testAdminRoutesRequireAuthenticationFirst() : void

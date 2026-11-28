@@ -2,13 +2,17 @@ name: Run tests
 
 on: [ pull_request ]
 
+# Read-only token: the job only builds and runs the test image.
+permissions:
+  contents: read
+
 jobs:
   run_tests:
     name: Run tests
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repo
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build docker development image
         run: docker build --target development --tag movary -f ./build/Dockerfile .

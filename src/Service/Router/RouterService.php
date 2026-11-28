@@ -3,6 +3,7 @@
 namespace Movary\Service\Router;
 
 use FastRoute\RouteCollector;
+use Movary\HttpController\Api;
 use Movary\HttpController\Web;
 use Movary\Service\Router\Dto\RouteList;
 
@@ -14,6 +15,10 @@ class RouterService
             $middleware = $route->getMiddleware();
             if ($isWebRoute === true) {
                 $middleware[] = Web\Middleware\StartSession::class;
+            } else {
+                // First, before any route-specific check: refuses cookie-authenticated
+                // writes that do not come from Pathary's own origin.
+                $middleware = [Api\Middleware\RejectCrossSiteCookieRequest::class, ...($middleware ?? [])];
             }
 
             $routeCollector->addRoute(

@@ -53,6 +53,14 @@ Pathary uses the `id` cookie to store authentication tokens with security flags:
 | `samesite` | `Lax` | CSRF protection |
 | `path` | `/` | Available site-wide |
 
+### API Writes with the Cookie
+
+**File**: `src/HttpController/Api/Middleware/RejectCrossSiteCookieRequest.php`
+
+The REST API also accepts the `id` cookie. `SameSite=Lax` keeps it off cross-site POSTs, but a page on a sibling subdomain (same site, different origin) still sends it. Every `/api` route therefore refuses a state-changing request (anything but GET, HEAD, OPTIONS) that carries the cookie and whose `Sec-Fetch-Site` header is not `same-origin`, with `403`.
+
+Not affected: requests with `X-Movary-Token` and no cookie, and clients that send no `Sec-Fetch-Site` header (curl, scripts, media server webhooks). Browser integrations on another origin must use `X-Movary-Token` instead of the cookie.
+
 ## Session Management
 
 ### Session Start

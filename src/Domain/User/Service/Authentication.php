@@ -181,6 +181,11 @@ class Authentication
         return $userId;
     }
 
+    public function hasAuthenticationCookie() : bool
+    {
+        return (string)filter_input(INPUT_COOKIE, self::AUTHENTICATION_COOKIE_NAME) !== '';
+    }
+
     public function getToken(Request $request) : ?string
     {
         $tokenInCookie = (string)filter_input(INPUT_COOKIE, self::AUTHENTICATION_COOKIE_NAME);
