@@ -73,3 +73,32 @@ jobs:
         # --locked reads composer.lock directly. Without it composer wants a
         # completed `composer install` first and exits 1 on a bare checkout.
         run: composer audit --locked --no-interaction
+
+  image:
+    name: Image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the image
+        # --pull and --no-cache: the scan must see what a release build ships
+        # today, including Debian fixes that landed after the last build.
+        run: docker build --pull --no-cache -t pathary-scan:${{ github.sha }} .
+
+      - name: Install Trivy
+        # Binary with a pinned checksum instead of the action: the action's
+        # tags were hijacked once, a checksum cannot be moved.
+        run: |
+          VERSION=0.76.2
+          SHA256=bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
+          curl -sSLo trivy.tgz --retry 3 "https://github.com/aquasecurity/trivy/releases/download/v${VERSION}/trivy_${VERSION}_Linux-64bit.tar.gz"
+          echo "${SHA256}  trivy.tgz" | sha256sum -c -
+          tar -xzf trivy.tgz -C /usr/local/bin trivy
+          trivy --version
+
+      - name: Scan for fixable high and critical findings
+        # Unfixed findings cannot be acted on and would only train everyone to
+        # ignore a red job; the weekly image rebuild picks up their fixes.
+        run: |
+          trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed \
+            --exit-code 1 pathary-scan:${{ github.sha }}
