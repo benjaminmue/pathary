@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.8](https://github.com/benjaminmue/pathary/compare/v0.7.7...v0.7.8) (2026-11-28)
+
+
+### Bug Fixes
+
+* **docker:** drop build packages and upgrade Debian packages in the image ([19d5328](https://github.com/benjaminmue/pathary/commit/19d5328b07c216654543b8b991a9ad668f9583ac))
+* **docker:** harden the image (build packages, Debian upgrades, Trivy, weekly rebuild) ([bb1b28c](https://github.com/benjaminmue/pathary/commit/bb1b28cbb2f32806b3d35c8725641ad84eb439f6))
+
 ## [0.7.7](https://github.com/benjaminmue/pathary/compare/v0.7.6...v0.7.7) (2026-11-26)
 
 
