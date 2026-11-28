@@ -21,9 +21,8 @@ $securityHeaders = [
     'Content-Security-Policy' => "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://image.tmdb.org data:; font-src 'self'; connect-src 'self'; frame-ancestors 'self';",
 ];
 
-// HSTS only for https deployments: browsers ignore it on plain http, and plain-http
-// installs (e.g. LAN-only) must not be told to upgrade to an https they do not serve.
-if (RequestContext::isHttps() === true) {
+// HSTS is opt-in (ENABLE_HSTS): the reverse proxy usually sets it already.
+if (RequestContext::shouldSendHsts() === true) {
     $securityHeaders['Strict-Transport-Security'] = 'max-age=31536000';
 }
 

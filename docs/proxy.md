@@ -14,6 +14,7 @@ Pathary works behind reverse proxies like Nginx, Traefik, Caddy, or HAProxy. Thi
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `APPLICATION_URL` | Yes | Your public-facing URL (e.g., `https://<your_domain>`). Must match the URL users access in their browser. |
+| `ENABLE_HSTS` | No | `1` lets Pathary send `Strict-Transport-Security` itself. Default `0`; see [HSTS](#hsts). |
 | `TRUSTED_PROXIES` | Behind a proxy | IPs/CIDRs of the reverse proxy, comma or space separated (e.g. `192.168.1.10` or `172.18.0.0/16`). Unset: `X-Forwarded-For`/`-Proto` are ignored. |
 
 `TRUSTED_PROXIES` lists the addresses (IPs or CIDRs, comma or space separated) of the reverse proxy in front of the production image, e.g. the IP of Nginx Proxy Manager. Only for requests arriving from one of these addresses does Apache take the client IP from `X-Forwarded-For` (REMOTE_ADDR, used by rate limiting and the security log) and set `HTTPS=on` when `X-Forwarded-Proto` is `https` (secure cookies, generated URLs). If it is unset, both headers are ignored: a client could otherwise spoof its IP or the scheme. Set it to the narrowest address possible; a proxy on the same Docker network has a fixed IP only if you assign one.
@@ -104,6 +105,12 @@ When running behind HTTPS, cookies are automatically set with:
 - `SameSite=Lax` (CSRF protection)
 
 Ensure your proxy correctly forwards the `X-Forwarded-Proto: https` header so the application knows it's behind SSL.
+
+## HSTS
+
+Pathary does not send `Strict-Transport-Security` by default. The reverse proxy terminates TLS and should set HSTS for the host (Nginx Proxy Manager: "HSTS Enabled" in the SSL tab); a second header from the application would duplicate it, possibly with different values.
+
+Set `ENABLE_HSTS=1` only if no proxy sets the header, e.g. when TLS terminates in front of Pathary without HSTS support. Pathary then sends `Strict-Transport-Security: max-age=31536000` on https requests (`HTTPS=on` from a trusted proxy, or an `APPLICATION_URL` starting with `https://`). It never sends the header over plain http. Accepted values for enabling: `1`, `true`, `on`, `yes`; anything else keeps it off.
 
 ## Troubleshooting
 

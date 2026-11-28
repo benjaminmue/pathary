@@ -282,6 +282,12 @@ check_trusted_proxies() {
         || fail "access log does not show the X-Forwarded-For client IP for the trusted proxy"
     pass "trusted proxy: client IP taken from X-Forwarded-For, HTTPS detected"
 
+    # HSTS is opt-in (ENABLE_HSTS): the proxy sets it, the app must not duplicate it.
+    if grep -qi '^strict-transport-security:' <<<"$headers"; then
+        fail "app sends Strict-Transport-Security although ENABLE_HSTS is not set"
+    fi
+    pass "trusted proxy over https: no HSTS from the app by default"
+
     headers=$(request_via "$UNTRUSTED_IP" untrusted)
     if grep -iE '^set-cookie: ' <<<"$headers" | grep -i 'secure' >/dev/null; then
         fail "untrusted client could switch the app to HTTPS via X-Forwarded-Proto"
