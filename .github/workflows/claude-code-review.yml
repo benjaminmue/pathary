@@ -6,6 +6,9 @@ on:
 
 jobs:
   claude-review:
+    # Bot PRs (Dependabot, release-please) get no review: the action refuses
+    # non-human actors, and Dependabot runs have no access to the secret.
+    if: github.event.pull_request.user.type != 'Bot'
     runs-on: ubuntu-latest
     permissions:
       contents: read
