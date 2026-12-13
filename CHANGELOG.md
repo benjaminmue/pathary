@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.10](https://github.com/benjaminmue/pathary/compare/v0.7.9...v0.7.10) (2026-12-13)
+
+
+### Bug Fixes
+
+* **deps:** update guzzle, phpmailer and otphp for 11 advisories ([2f39014](https://github.com/benjaminmue/pathary/commit/2f3901418f8366e6ab7bb165dc3001e862c5d5f1))
+* **deps:** update guzzle, phpmailer and otphp for 11 advisories ([90510fa](https://github.com/benjaminmue/pathary/commit/90510faec271c4cda53b2a0cbb3580f9645797ef))
+
 ## [0.7.9](https://github.com/benjaminmue/pathary/compare/v0.7.8...v0.7.9) (2026-11-28)
 
 
