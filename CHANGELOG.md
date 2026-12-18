@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.7.11](https://github.com/benjaminmue/pathary/compare/v0.7.10...v0.7.11) (2026-12-18)
+
+
+### Bug Fixes
+
+* **deps:** cakephp/database 5.4.5, guzzle 8.8.1 for new advisories ([409b14a](https://github.com/benjaminmue/pathary/commit/409b14a255c8e19c32e7b82d187efc922b486a4d))
+* **docker:** PHP 8.4.29 for CVE-2026-150630, -151113, -150691 ([8a14791](https://github.com/benjaminmue/pathary/commit/8a14791b76742512720c7cd5d926007136f9faff))
+* PHP 8.4.29 and composer patch updates for current advisories ([12ba7a3](https://github.com/benjaminmue/pathary/commit/12ba7a3737980cbc097b9fb13b69ded3a7c40b61))
+
 ## [0.7.10](https://github.com/benjaminmue/pathary/compare/v0.7.9...v0.7.10) (2026-12-13)
 
 
