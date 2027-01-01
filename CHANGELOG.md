@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.7.12](https://github.com/benjaminmue/pathary/compare/v0.7.11...v0.7.12) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** phpmailer 7.5.3 for GHSA-p23h-7qxh-jj2j ([a37462b](https://github.com/benjaminmue/pathary/commit/a37462bbd661007edcbfa85e90fe5a5392ac0d79))
+* **deps:** phpmailer 7.5.3 for GHSA-p23h-7qxh-jj2j ([665d362](https://github.com/benjaminmue/pathary/commit/665d362c33a6051b29faefc82e499beec14df578))
+* send logged-in users from /login to the home page instead of a 404 ([06fd6e5](https://github.com/benjaminmue/pathary/commit/06fd6e541e65d6f24f073ae6432c94b6a6ca1288))
+* send logged-in users from /login to the home page instead of a 404 ([d661866](https://github.com/benjaminmue/pathary/commit/d6618667a1baad01615b947be98abb7c9731742b))
+
 ## [0.7.11](https://github.com/benjaminmue/pathary/compare/v0.7.10...v0.7.11) (2026-12-18)
 
 
