@@ -52,11 +52,8 @@ Routes are defined in `settings/routes.php` using FastRoute with a RouteList pat
 
 | Method | Path | Controller | Description |
 |--------|------|------------|-------------|
-| GET | `/users/{username}` | `DashboardController::render` | User dashboard |
-| GET | `/users/{username}/history` | `HistoryController::renderHistory` | Watch history |
-| GET | `/users/{username}/watchlist` | `WatchlistController::renderWatchlist` | User watchlist |
-| GET | `/users/{username}/movies` | `MoviesController::renderPage` | User's movies |
-| GET | `/users/{username}/movies/{id}` | `MovieController::renderPage` | Movie detail (user view) |
+| GET | `/movies` | `AllMoviesController::index` | All movies |
+| GET | `/movie/{id}` | `PublicMovieController::detail` | Movie detail |
 
 ### API Routes
 
@@ -91,7 +88,7 @@ Middleware runs before controllers to perform checks.
 | Middleware | Purpose |
 |------------|---------|
 | `UserIsAuthenticated` | Requires login |
-| `UserIsUnauthenticated` | Must NOT be logged in |
+| `UserIsUnauthenticated` | Must NOT be logged in, otherwise redirects to the home page |
 | `UserIsAdmin` | Requires admin role |
 | `ServerHasNoUsers` | First-run check |
 | `ServerHasUsers` | Has existing users |
