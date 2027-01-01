@@ -6,7 +6,6 @@ use Movary\Domain\User\Service\Authentication;
 use Movary\Service\ApplicationUrlService;
 use Movary\ValueObject\Http\Request;
 use Movary\ValueObject\Http\Response;
-use Movary\ValueObject\RelativeUrl;
 
 class UserIsUnauthenticated implements MiddlewareInterface
 {
@@ -23,12 +22,6 @@ class UserIsUnauthenticated implements MiddlewareInterface
             return null;
         }
 
-        $userName = $this->authenticationService->getCurrentUser()->getName();
-
-        return Response::createSeeOther(
-            $this->urlService->createApplicationUrl(
-                RelativeUrl::create("/users/$userName"),
-            ),
-        );
+        return Response::createSeeOther($this->urlService->createApplicationUrl());
     }
 }

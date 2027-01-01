@@ -240,6 +240,22 @@ check_authenticated_page() {
     pass "GET /movies without a session is rejected ($code)"
 }
 
+# Pages for logged-out visitors must send a logged-in user to an existing page
+# (regression: they redirected to the removed /users/{username} route, a 404).
+# The target is requested again on BASE_URL, because APPLICATION_URL uses another
+# host name than the cookie jar.
+check_logged_out_pages_redirect_home() {
+    local path location target code
+    for path in /login /setup-password; do
+        location=$(http -o /dev/null -w '%{redirect_url}' "$BASE_URL$path")
+        target="/$(printf '%s' "$location" | cut -d/ -f4-)"
+        code=$(http -o /dev/null -w '%{http_code}' "$BASE_URL$target")
+        [ "$target" = "/" ] && [ "$code" = "200" ] \
+            || fail "GET $path while logged in redirects to '$location', which returned $code"
+    done
+    pass "GET /login and /setup-password while logged in lead to the home page"
+}
+
 # API writes with the login cookie must come from Pathary's own origin
 # (Sec-Fetch-Site); token clients and non-browser callers are unaffected.
 check_api_cookie_writes_are_same_origin() {
@@ -359,6 +375,7 @@ main() {
     run_init_wizard
     login
     check_authenticated_page
+    check_logged_out_pages_redirect_home
     check_api_cookie_writes_are_same_origin
     check_unenrolled_user_is_confined
     check_security_headers
